@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VynAura - Smart Glasses | AI Meets Reality | Augmented Vision Technology</title>
+    <meta name="description"
+        content="Experience the future with VynAura smart glasses. Real-time translation, voice-to-text, SOS alerts, and AI-powered augmented reality.">
+    <meta name="keywords"
+        content="smart glasses, AI glasses, augmented reality, VynAura, voice-to-text, real-time translation">
+    <meta name="author" content="VynAura">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+</head>
+
+<body data-theme="light">
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-logo">VynAura</div>
+            <div class="loading-spinner"></div>
+            <p>Loading immersive experience...</p>
+        </div>
+    </div>
+
+    <!-- navigation bar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="logo">VynAura</a>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#specs">Specifications</a></li>
+                <li><a href="#testimonials">Reviews</a></li>
+                <li><a href="#download">Download</a></li>
+            </ul>
+
+            <div class="nav-right">
+                <a href="login.html" class="login-btn" id="signInBtn" title="Sign In">
+                    <i class="fas fa-user"></i>
+                </a>
+
+                <div class="user-status-compact" id="userStatus" style="display: none;">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="user-dropdown">
+                        <div class="user-info">
+                            <span id="userName">John Doe</span>
+                        </div>
+                        <button onclick="logout()" class="logout-btn">Logout</button>
+                    </div>
+                </div>
+
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <input type="checkbox" name="checkbox" class="switch">
+                </button>
+
+                <button class="menu-toggle" aria-label="Toggle menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <div class="nav-overlay"></div>
+
+
+    <!-- Hero Section with Interactive Text -->
+    <section class="hero" id="home">
+        <div class="hero-3d-container">
+
+
+            <div class="split-screen-container">
+                <div class="model-side">
+                    <model-viewer src="./rayban-glasses.glb" alt="VynAura Smart Glasses" auto-rotate camera-controls ar
+                        camera-orbit="0deg 75deg 0.8m" field-of-view="35deg" min-camera-orbit="auto auto 1.0m"
+                        max-camera-orbit="auto auto 1.8m" camera-target="0m 0.05m 0m" interaction-prompt="none"
+                        class="glasses-model" id="glassesModel">
+                    </model-viewer>
+                </div>
+
+                <!-- النصف الثاني: الكلام -->
+                <div class="text-side">
+                    <div class="content">
+                        <h1>AI meets Reality</h1>
+                        <p>Experience the future with our cutting-edge smart glasses technology</p>
+
+                    </div>
+                </div>
+            </div>
+    </section>
+
+
+    <!-- Features Section with Show More -->
+    <section class="features-show-more" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h1>Smart Features</h1>
+                <p>Essential tools for modern life</p>
+            </div>
+
+            <div class="features-main-grid">
+                <!-- First 3 features - always visible -->
+                <!-- Feature 1: Voice-to-Text -->
+                <div class="feature-compact" data-feature="voice-text">
+                    <div class="feature-compact-icon">
+                        <i class="fas fa-microphone-alt"></i>
+                    </div>
+                    <h3>Voice-to-Text</h3>
+                    <p>Real-time speech to text display in your field of vision.</p>
+                    <div class="feature-compact-image">
+                        <img src="./image4.png" alt="Voice to Text Feature">
+                    </div>
+                </div>
+
+                <!-- Feature 2: SOS Emergency -->
+                <div class="feature-compact" data-feature="sos">
+                    <div class="feature-compact-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>SOS Emergency Alert</h3>
+                    <p>Instant location sharing and emergency contact notification.</p>
+                    <div class="feature-compact-image">
+                        <img src="./image5.png" alt="SOS Emergency Feature">
+                    </div>
+                </div>
+
+                <!-- Feature 3: Live Translation -->
+                <div class="feature-compact" data-feature="translation">
+                    <div class="feature-compact-icon">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <h3>Live Translation</h3>
+                    <p>Real-time translation for 40+ languages with cultural context.</p>
+                    <div class="feature-compact-image">
+                        <img src="./image6.png" alt="Live Translation Feature">
+                    </div>
+                </div>
+
+                <!-- Hidden features - shown when "Show More" is clicked -->
+                <!-- Feature 4: Object Recognition -->
+                <div class="feature-compact hidden-feature" data-feature="object-recognition">
+                    <div class="feature-compact-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3>Object Recognition</h3>
+                    <p>Identify objects, text, and landmarks in real-time.</p>
+                    <div class="feature-compact-image">
+                        <img src="./objectrecognition.png" alt="Object Recognition Feature">
+                    </div>
+                </div>
+
+                <!-- Feature 5: Navigation -->
+                <div class="feature-compact hidden-feature" data-feature="navigation">
+                    <div class="feature-compact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>Augmented Navigation</h3>
+                    <p>Turn-by-turn guidance overlaid on the real world.</p>
+                    <div class="feature-compact-image">
+                        <img src="./navigation.png" alt="Navigation Feature">
+                    </div>
+                </div>
+
+                <!-- Feature 6: Health Monitoring -->
+                <div class="feature-compact hidden-feature" data-feature="health">
+                    <div class="feature-compact-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3>Health Monitoring</h3>
+                    <p>Track vital signs and activity levels with health insights.</p>
+                    <div class="feature-compact-image">
+                        <img src="./health.png" alt="Health Monitoring Feature">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Show More/Less Button -->
+            <div class="show-more-container">
+                <button class="show-more-btn" id="showMoreBtn">
+                    <span class="btn-text">Show More Features</span>
+                    <i class="fas fa-chevron-down btn-icon"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Compact Sign In CTA Section -->
+    <section class="signin-cta-compact" id="signin-cta">
+        <div class="container">
+            <div class="cta-compact-content">
+                <!-- Left: Quick Preview -->
+                <div class="preview-side">
+                    <div class="preview-card">
+                        <div class="preview-header">
+                            <h3>Your Custom VynAura</h3>
+                            <div class="preview-status">
+                                <i class="fas fa-lock"></i>
+                                <span>Sign in to customize</span>
+                            </div>
+                        </div>
+                        <div class="preview-visual">
+                            <img src="./gold-glasses.png" alt="VynAura Smart Glasses" class="preview-image">
+                            <div class="preview-badge">
+                                <i class="fas fa-star"></i>
+                                <span>Customizable</span>
+                            </div>
+                        </div>
+                        <div class="preview-features">
+                            <div class="feature-tag">5 Colors</div>
+                            <div class="feature-tag">AI Features</div>
+                            <div class="feature-tag">Safety</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Quick Actions -->
+                <div class="actions-side">
+                    <div class="actions-header">
+                        <h2>Ready to Customize?</h2>
+                        <p>Sign in to build your perfect smart glasses</p>
+                    </div>
+
+                    <div class="quick-benefits">
+                        <div class="benefit-item">
+                            <i class="fas fa-palette"></i>
+                            <span>Choose frame colors & styles</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-microchip"></i>
+                            <span>Select AI features you need</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Add safety features</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-calculator"></i>
+                            <span>See live pricing</span>
+                        </div>
+                    </div>
+
+                    <div class="cta-buttons-compact">
+                        <a href="login.html" class="btn btn-primary-compact">
+                            <i class="fas fa-rocket"></i>
+                            Start Customizing
+                        </a>
+                        <a href="#features" class="btn-link">
+                            Explore features first →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Customizable Glasses Section -->
+    <section class="customize-glasses" id="customize" style="display: none;">
+        <div class="container">
+            <div class="section-title">
+                <h2>Build Your VynAura</h2>
+                <p>Customize every detail to match your style and needs</p>
+            </div>
+
+            <div class="customize-wrapper">
+                <!-- Left: Visual Customization -->
+                <div class="visual-customization">
+                    <div class="glasses-preview">
+                        <div class="preview-container">
+                            <!-- Multiple glasses images - only one visible at a time -->
+                            <img src="./black-glasses.png" alt="Black Glasses" class="glasses-base active"
+                                data-color="black">
+                            <img src="./silver-glasses.png" alt="Silver Glasses" class="glasses-base"
+                                data-color="silver">
+                            <img src="./gold-glasses.png" alt="Gold Glasses" class="glasses-base" data-color="gold">
+                            <img src="./blue-glasses.png" alt="Blue Glasses" class="glasses-base" data-color="blue">
+                            <img src="./purple-glasses.png" alt="Purple Glasses" class="glasses-base"
+                                data-color="purple">
+
+
+                        </div>
+                        <!-- Removed preview controls -->
+                    </div>
+
+                    <!-- Color Selection -->
+                    <div class="color-selection">
+                        <h4>Frame Color</h4>
+                        <div class="color-options">
+                            <div class="color-option active" data-color="black">
+                                <div class="color-swatch" style="background: #1a1d2b;"></div>
+                                <span>Onyx Black</span>
+                            </div>
+                            <div class="color-option" data-color="silver">
+                                <div class="color-swatch" style="background: #c0c0c0;"></div>
+                                <span>Titanium Silver</span>
+                            </div>
+                            <div class="color-option" data-color="gold">
+                                <div class="color-swatch" style="background: #df919159;"></div>
+                                <span>Rose Gold</span>
+                            </div>
+                            <div class="color-option" data-color="blue">
+                                <div class="color-swatch" style="background: #3b80ca;"></div>
+                                <span>Neptune Blue</span>
+                            </div>
+                            <div class="color-option" data-color="purple">
+                                <div class="color-swatch" style="background: #4e2186;"></div>
+                                <span>Cosmic Purple</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Feature Selection & Pricing -->
+                <div class="feature-selection">
+                    <div class="feature-categories">
+                        <div class="category active" data-category="core">
+                            <i class="fas fa-microchip"></i>
+                            <span>Core Features</span>
+                        </div>
+                        <div class="category" data-category="premium">
+                            <i class="fas fa-crown"></i>
+                            <span>Premium AI</span>
+                        </div>
+                        <div class="category" data-category="safety">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Safety</span>
+                        </div>
+                    </div>
+
+                    <div class="features-list">
+                        <!-- Core Features -->
+                        <div class="feature-category-content active" id="core">
+                            <div class="feature-item" data-feature="basic-ar" data-price="199">
+                                <div class="feature-info">
+                                    <h5>Basic AR Display</h5>
+                                    <p>1080p micro OLED displays with 60Hz refresh rate</p>
+                                </div>
+                                <div class="feature-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="feature-item" data-feature="voice-control" data-price="99">
+                                <div class="feature-info">
+                                    <h5>Voice Control</h5>
+                                    <p>Hands-free operation with dual beamforming mics</p>
+                                </div>
+                                <div class="feature-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Premium AI Features -->
+                        <div class="feature-category-content" id="premium">
+                            <div class="feature-item" data-feature="ai-processor" data-price="299">
+                                <div class="feature-info">
+                                    <h5>AI Co-Processor</h5>
+                                    <p>Dedicated neural engine for real-time AI tasks</p>
+                                </div>
+                                <div class="feature-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="feature-item" data-feature="translation" data-price="149">
+                                <div class="feature-info">
+                                    <h5>Live Translation</h5>
+                                    <p>Real-time translation for 40+ languages</p>
+                                </div>
+                                <div class="feature-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="feature-item" data-feature="object-recognition" data-price="179">
+                                <div class="feature-info">
+                                    <h5>Object Recognition</h5>
+                                    <p>Identify objects, text, and landmarks in real-time</p>
+                                </div>
+                                <div class="feature-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Safety Features -->
+                        <div class="feature-category-content" id="safety">
+                            <div class="feature-item" data-feature="sos" data-price="79">
+                                <div class="feature-info">
+                                    <h5>SOS Emergency Alert</h5>
+                                    <p>Instant emergency contact notification</p>
+                                </div>
+                                <div class="feature-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="feature-item" data-feature="fall-detection" data-price="129">
+                                <div class="feature-info">
+                                    <h5>Fall Detection</h5>
+                                    <p>Automatic alert if a fall is detected</p>
+                                </div>
+                                <div class="feature-toggle">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Pricing Display -->
+                    <div class="pricing-summary">
+                        <div class="base-price">
+                            <span>Base Glasses</span>
+                            <span>$499</span>
+                        </div>
+                        <div class="features-price">
+                            <span>Selected Features</span>
+                            <span id="featuresTotal">$298</span>
+                        </div>
+                        <div class="total-price">
+                            <span>Total</span>
+                            <span id="finalPrice">$797</span>
+                        </div>
+                        <button class="btn btn-primary add-to-cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            Add to Cart - $<span id="cartPrice">797</span>
+                        </button>
+                        <div class="customization-save">
+                            <i class="fas fa-save"></i>
+                            <span>Your customization will be saved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Add to Cart Success Message -->
+        <div class="cart-message" id="cartMessage">
+            <div class="message-content">
+                <div class="message-icon">✨</div>
+                <div class="message-text">
+                    <h4>Perfect Choice!</h4>
+                    <p>Your smart glasses are looking absolutely stunning! Ready to ship to your doorstep.</p>
+                </div>
+                <button class="message-close" id="closeMessage">×</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section with Form -->
+    <section class="reviews" id="testimonials">
+        <div class="container">
+            <div class="section-title">
+                <h2>User Reviews</h2>
+                <p>See what our users say about VynAura</p>
+            </div>
+
+            <div class="reviews-content">
+                <div class="reviews-grid">
+                    <div class="testimonial-card">
+                        <div class="testimonial-content">
+                            <p>"These glasses changed how I communicate during business trips. The real-time
+                                translation
+                                is flawless!"</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <strong>Sarah Chen</strong>
+                            <span>Business Consultant</span>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="testimonial-content">
+                            <p>"As someone with hearing challenges, the voice-to-text feature has been
+                                life-changing."
+                            </p>
+                        </div>
+                        <div class="testimonial-author">
+                            <strong>Michael Torres</strong>
+                            <span>Software Engineer</span>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="testimonial-content">
+                            <p>"The SOS feature gives me peace of mind during my late-night walks home from work."
+                            </p>
+                        </div>
+                        <div class="testimonial-author">
+                            <strong>Jessica Park</strong>
+                            <span>University Student</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Review Form -->
+                <div class="add-review">
+                    <h3>Share Your Experience</h3>
+                    <form class="review-form" id="reviewForm">
+                        <div class="form-group">
+                            <input type="text" id="reviewName" name="name" required>
+                            <label for="reviewName">Your Name</label>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="reviewTitle" name="title" required>
+                            <label for="reviewTitle">Your Profession</label>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="reviewMessage" name="message" rows="4" required
+                                placeholder="Share your experience with VynAura..."></textarea>
+                        </div>
+                        <div class="rating">
+                            <span>Rating:</span>
+                            <div class="stars">
+                                <i class="far fa-star" data-rating="1"></i>
+                                <i class="far fa-star" data-rating="2"></i>
+                                <i class="far fa-star" data-rating="3"></i>
+                                <i class="far fa-star" data-rating="4"></i>
+                                <i class="far fa-star" data-rating="5"></i>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="download" id="download">
+        <div class="container">
+            <div class="download-content">
+                <div class="section-title">
+                    <h2>Download VynAura App</h2>
+                    <p>Connect your smart glasses with our mobile application</p>
+                </div>
+                <div class="download-buttons">
+                    <a href="#" class="download-btn">
+                        <div class="download-icon">
+                            <i class="fab fa-apple"></i>
+                        </div>
+                        <div class="download-text">
+                            <span>Download on the</span>
+                            <p>App Store</p>
+                        </div>
+                    </a>
+                    <a href="#" class="download-btn">
+                        <div class="download-icon">
+                            <i class="fab fa-google-play"></i>
+                        </div>
+                        <div class="download-text">
+                            <span>Get it on</span>
+                            <p>Google Play</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>VynAura</h3>
+                    <p>Smart Glasses – AI Meets Reality</p>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>support@vynaura.com</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>+1 (000) 000-0000</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#specs">Specifications</a></li>
+                        <li><a href="#download">Download</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">User Guides</a></li>
+                        <li><a href="#">Warranty</a></li>
+                    </ul>
+                </div>
+               
+            </div>
+                <div class="footer-bottom">
+                <p>&copy; 2026 VynAura - University Graduation Project. All rights reserved.</p>
+            </div>
+            </div>
+    </footer>
+
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
