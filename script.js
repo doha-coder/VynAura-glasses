@@ -1,6 +1,7 @@
 // =============================================
 // VYNAURA - CLEAN MAIN SCRIPT
 // =============================================
+
 // Force scroll to top on page load
 window.onbeforeunload = function() {
     window.scrollTo(0, 0);
@@ -79,45 +80,65 @@ function initializeTheme() {
     document.body.setAttribute('data-theme', savedTheme);
     toggleBtn.checked = savedTheme === 'dark';
 }
-
 // =============================================
-// MOBILE MENU
+// MOBILE MENU - FIXED VERSION
 // =============================================
 
 function initializeMobileMenu() {
     const menuToggle = document.querySelector('.menu-toggle');
-    const navLinks = document.querySelector('.nav-links');
     const navOverlay = document.querySelector('.nav-overlay');
+    const regularNav = document.getElementById('regularNav');
+    const dashboardNav = document.getElementById('dashboardNav');
 
-    if (!menuToggle || !navLinks || !navOverlay) return;
+    if (!menuToggle || !navOverlay) return;
 
     menuToggle.addEventListener('click', () => {
         const isExpanded = menuToggle.classList.toggle('active');
-        navLinks.classList.toggle('active');
         navOverlay.classList.toggle('active');
         menuToggle.setAttribute('aria-expanded', isExpanded);
+        
+        // Show the appropriate navigation based on auth status
+        const user = JSON.parse(localStorage.getItem('vynaura_user') || 'null');
+        if (user && user.isLoggedIn) {
+            // User is logged in - show dashboard nav
+            dashboardNav.classList.toggle('active');
+            regularNav.classList.remove('active');
+        } else {
+            // User is logged out - show regular nav
+            regularNav.classList.toggle('active');
+            dashboardNav.classList.remove('active');
+        }
     });
 
     // Close menu when clicking overlay
     navOverlay.addEventListener('click', () => {
-        closeMobileMenu(menuToggle, navLinks, navOverlay);
+        closeMobileMenu();
     });
 
-    // Close menu when clicking links
-    navLinks.querySelectorAll('a').forEach(link => {
+    // Close menu when clicking links (both navigations)
+    const allNavLinks = document.querySelectorAll('.nav-links a');
+    allNavLinks.forEach(link => {
         link.addEventListener('click', () => {
-            closeMobileMenu(menuToggle, navLinks, navOverlay);
+            closeMobileMenu();
         });
     });
 }
 
-function closeMobileMenu(menuToggle, navLinks, navOverlay) {
-    navLinks.classList.remove('active');
-    menuToggle.classList.remove('active');
-    navOverlay.classList.remove('active');
-    menuToggle.setAttribute('aria-expanded', 'false');
+function closeMobileMenu() {
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navOverlay = document.querySelector('.nav-overlay');
+    const regularNav = document.getElementById('regularNav');
+    const dashboardNav = document.getElementById('dashboardNav');
+    
+    if (regularNav) regularNav.classList.remove('active');
+    if (dashboardNav) dashboardNav.classList.remove('active');
+    if (menuToggle) menuToggle.classList.remove('active');
+    if (navOverlay) navOverlay.classList.remove('active');
+    
+    if (menuToggle) {
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
 }
-
 // =============================================
 // SMOOTH SCROLLING
 // =============================================
@@ -141,7 +162,7 @@ function initializeSmoothScrolling() {
 }
 
 // =============================================
-// SHOW MORE FEATURES
+// SHOW MORE FEATURES - FIXED VERSION
 // =============================================
 
 function initializeShowMoreFeatures() {
@@ -149,11 +170,25 @@ function initializeShowMoreFeatures() {
     const hiddenFeatures = document.querySelectorAll('.hidden-feature');
     const featuresGrid = document.querySelector('.features-main-grid');
     
-    if (!showMoreBtn || hiddenFeatures.length === 0) return;
+    if (!showMoreBtn || hiddenFeatures.length === 0) {
+        console.log('Show More button or hidden features not found');
+        return;
+    }
     
     let isExpanded = false;
     
+    console.log('Found', hiddenFeatures.length, 'hidden features');
+    
+    // Initialize hidden features as hidden
+    hiddenFeatures.forEach(feature => {
+        feature.style.display = 'none';
+        feature.style.opacity = '0';
+        feature.style.transform = 'translateY(20px)';
+        feature.style.transition = 'all 0.3s ease';
+    });
+    
     showMoreBtn.addEventListener('click', function() {
+        console.log('Show More button clicked, current state:', isExpanded);
         isExpanded = !isExpanded;
         
         // Toggle hidden features
@@ -181,29 +216,31 @@ function initializeShowMoreFeatures() {
             btnText.textContent = 'Show Less Features';
             btnIcon.classList.remove('fa-chevron-down');
             btnIcon.classList.add('fa-chevron-up');
-            featuresGrid.classList.add('show-more-active');
+            if (featuresGrid) {
+                featuresGrid.classList.add('show-more-active');
+            }
         } else {
             btnText.textContent = 'Show More Features';
             btnIcon.classList.remove('fa-chevron-up');
             btnIcon.classList.add('fa-chevron-down');
-            featuresGrid.classList.remove('show-more-active');
+            if (featuresGrid) {
+                featuresGrid.classList.remove('show-more-active');
+            }
         }
         
         // Smooth scroll to maintain position
         this.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
-    
-    // Initialize hidden features as hidden
-    hiddenFeatures.forEach(feature => {
-        feature.style.display = 'none';
-        feature.style.opacity = '0';
-        feature.style.transform = 'translateY(20px)';
-        feature.style.transition = 'all 0.3s ease';
-    });
 }
-// Add this to your JavaScript
+
+// =============================================
+// PARTICLE EFFECTS
+// =============================================
+
 function createFallingParticles() {
     const container = document.querySelector('.hero');
+    if (!container) return;
+    
     const particlesContainer = document.createElement('div');
     particlesContainer.className = 'falling-particles';
     container.appendChild(particlesContainer);
@@ -233,7 +270,7 @@ function createFallingParticles() {
     }
 }
 
-// Add this CSS for JavaScript solution
+// Add CSS for particles
 const style = document.createElement('style');
 style.textContent = `
     .falling-particles {
@@ -257,14 +294,16 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
-// Initialize when page loads
-document.addEventListener('DOMContentLoaded', createFallingParticles);
+// =============================================
+// CTA INTERACTIVE FEATURES
+// =============================================
 
-// Enhanced CTA Interactive Features
 function initializeEnhancedCTA() {
     const unlockCards = document.querySelectorAll('.unlock-card');
     const progressFill = document.querySelector('.progress-fill');
     const progressText = document.querySelector('.progress-text');
+    
+    if (unlockCards.length === 0) return;
     
     let unlockedCount = 0;
     const totalCards = unlockCards.length;
@@ -272,10 +311,8 @@ function initializeEnhancedCTA() {
     unlockCards.forEach(card => {
         card.addEventListener('click', function() {
             if (this.classList.contains('locked')) {
-                // Show sign in modal or redirect
                 showSignInPrompt(this);
             } else {
-                // Already unlocked - could show more details
                 showFeatureDetails(this);
             }
         });
@@ -294,20 +331,22 @@ function initializeEnhancedCTA() {
         });
     });
     
-    // Simulate unlocking when user signs in (you'll call this after login)
+    // Simulate unlocking when user signs in
     window.unlockAllFeatures = function() {
         unlockCards.forEach(card => {
             card.classList.remove('locked');
             card.classList.add('unlocked');
             
             const badge = card.querySelector('.card-badge');
-            badge.classList.remove('locked-badge');
-            badge.classList.add('unlocked-badge');
-            badge.innerHTML = '<i class="fas fa-check"></i> Unlocked';
+            if (badge) {
+                badge.classList.remove('locked-badge');
+                badge.classList.add('unlocked-badge');
+                badge.innerHTML = '<i class="fas fa-check"></i> Unlocked';
+            }
         });
         
-        progressFill.style.width = '100%';
-        progressText.textContent = '100% Unlocked - Full Access!';
+        if (progressFill) progressFill.style.width = '100%';
+        if (progressText) progressText.textContent = '100% Unlocked - Full Access!';
     };
     
     function showSignInPrompt(card) {
@@ -319,7 +358,6 @@ function initializeEnhancedCTA() {
             'pricing': 'Live Pricing'
         };
         
-        // You can replace this with a modal or keep the redirect
         if(confirm(`Sign in to unlock the ${featureNames[feature]} and start customizing your VynAura glasses!`)) {
             window.location.href = 'login.html';
         }
@@ -328,12 +366,9 @@ function initializeEnhancedCTA() {
     function showFeatureDetails(card) {
         const feature = card.getAttribute('data-feature');
         console.log(`Showing details for: ${feature}`);
-        // Implement feature detail view
     }
 }
 
-// Initialize when page loads
-document.addEventListener('DOMContentLoaded', initializeEnhancedCTA);
 // =============================================
 // FORM VALIDATION & STAR RATING
 // =============================================
@@ -457,8 +492,9 @@ function getNotificationIcon(type) {
     };
     return icons[type] || 'info-circle';
 }
+
 // =============================================
-// CUSTOMIZABLE GLASSES - FIXED VERSION
+// CUSTOMIZABLE GLASSES
 // =============================================
 
 function initializeCustomization() {
@@ -483,7 +519,7 @@ function initializeCustomization() {
         }
     });
     
-    // Color Selection - FIXED
+    // Color Selection
     colorOptions.forEach(option => {
         option.addEventListener('click', function() {
             colorOptions.forEach(opt => opt.classList.remove('active'));
@@ -516,7 +552,6 @@ function initializeCustomization() {
         });
     });
     
-    // Rest of the function remains the same...
     // Category Navigation
     categories.forEach(category => {
         category.addEventListener('click', function() {
@@ -582,6 +617,7 @@ function initializeCustomization() {
     // Initialize pricing
     updatePricing();
 }
+
 // =============================================
 // 3D MODEL ENHANCEMENTS
 // =============================================
@@ -772,61 +808,181 @@ function initializeNavbarScroll() {
         }
     }, 100));
 }
-
 // =============================================
-// USER AUTHENTICATION
+// USER AUTHENTICATION & DASHBOARD
 // =============================================
 function checkUserAuth() {
-    const user = JSON.parse(localStorage.getItem('vynaura_user'));
+    const user = JSON.parse(localStorage.getItem('vynaura_user') || 'null');
     const customizeSection = document.getElementById('customize');
     const signinCta = document.getElementById('signin-cta');
     const signInBtn = document.getElementById('signInBtn');
     const userStatus = document.getElementById('userStatus');
+    const userDashboard = document.getElementById('userDashboard');
+    const mainHero = document.querySelector('.hero');
+    const featuresSection = document.querySelector('.features-show-more');
     
-    if (user) {
-        // User is logged in
+    if (user && user.isLoggedIn) {
+        // User is logged in - SHOW DASHBOARD
+        console.log('User logged in, showing dashboard');
+        
+        // Show user elements
+        if (userDashboard) userDashboard.style.display = 'block';
         if (customizeSection) customizeSection.style.display = 'block';
-        if (signinCta) signinCta.style.display = 'none';
-        if (signInBtn) signInBtn.style.display = 'none';
         if (userStatus) userStatus.style.display = 'flex';
         
+        // Hide regular sections
+        if (mainHero) mainHero.style.display = 'none';
+        if (featuresSection) featuresSection.style.display = 'none';
+        if (signinCta) signinCta.style.display = 'none';
+        if (signInBtn) signInBtn.style.display = 'none';
+        
+        // Update user info
         showUserStatus(user);
+        updateUserDashboard(user);
+        
     } else {
-        // User is logged out
-        if (customizeSection) customizeSection.style.display = 'none';
+        // User is logged out - SHOW REGULAR SITE
+        console.log('User logged out, showing regular site');
+        
+        // Show regular sections
+        if (mainHero) mainHero.style.display = 'block';
+        if (featuresSection) featuresSection.style.display = 'block';
         if (signinCta) signinCta.style.display = 'block';
         if (signInBtn) signInBtn.style.display = 'flex';
+        
+        // Hide user elements
+        if (userDashboard) userDashboard.style.display = 'none';
+        if (customizeSection) customizeSection.style.display = 'none';
         if (userStatus) userStatus.style.display = 'none';
     }
 }
 
-function showUserStatus(user) {
-    const userStatus = document.getElementById('userStatus');
-    const userName = document.getElementById('userName');
+function updateUserDashboard(user) {
+    // Update user greeting
+    const userGreeting = document.getElementById('userGreeting');
+    if (userGreeting) {
+        userGreeting.textContent = user.name || user.email.split('@')[0];
+    }
+    
+    // Update design progress based on user activity
+    const designProgress = document.getElementById('designProgress');
+    if (designProgress) {
+        // Simulate progress based on user data
+        const progress = user.designProgress || '60%';
+        designProgress.textContent = progress;
+        
+        // Update progress bar
+        const progressFill = document.querySelector('.progress-fill');
+        if (progressFill) {
+            progressFill.style.width = progress;
+        }
+    }
+}
+
+function scrollToCustomization() {
+    const customizeSection = document.getElementById('customize');
+    if (customizeSection) {
+        customizeSection.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start' 
+        });
+    }
+}
+
+function showOrderStatus() {
+    alert('Order status feature coming soon!');
+    // You can implement a modal or redirect here
+}
+
+function showSavedDesigns() {
+    alert('Saved designs feature coming soon!');
+    // You can implement a modal or redirect here
+}
+
+function showRecommendations() {
+    alert('AI recommendations feature coming soon!');
+    // You can implement a modal or redirect here
+}
+
+// Update the logout function
+function logout() {
+    // Remove user data
+    localStorage.removeItem('vynaura_user');
+    sessionStorage.removeItem('vynaura_user');
+    
+    // Reload to show regular site
+    window.location.href = 'index.html';
+}
+
+
+
+// =============================================
+// USER AUTHENTICATION
+// =============================================
+
+function getUserData() {
+    const userData = sessionStorage.getItem('vynaura_user') || localStorage.getItem('vynaura_user');
+    return userData ? JSON.parse(userData) : null;
+}
+function checkUserAuth() {
+    const user = JSON.parse(localStorage.getItem('vynaura_user') || 'null');
     const customizeSection = document.getElementById('customize');
     const signinCta = document.getElementById('signin-cta');
     const signInBtn = document.getElementById('signInBtn');
+    const userStatus = document.getElementById('userStatus');
+    const userDashboard = document.getElementById('userDashboard');
+    const mainHero = document.querySelector('.hero');
+    const featuresSection = document.querySelector('.features-show-more');
+    const reviewsSection = document.querySelector('.reviews');
+    const downloadSection = document.querySelector('.download');
+    
+    if (user && user.isLoggedIn) {
+        // User is logged in - SHOW DASHBOARD VIEW
+        console.log('User logged in, showing dashboard view');
+        
+        // Show user elements
+        if (userDashboard) userDashboard.style.display = 'block';
+        if (customizeSection) customizeSection.style.display = 'block';
+        if (userStatus) userStatus.style.display = 'flex';
+        
+        // Hide regular site sections
+        if (mainHero) mainHero.style.display = 'none';
+        if (featuresSection) featuresSection.style.display = 'none';
+        if (signinCta) signinCta.style.display = 'none';
+        if (signInBtn) signInBtn.style.display = 'none';
+        if (reviewsSection) reviewsSection.style.display = 'none';
+        if (downloadSection) downloadSection.style.display = 'none';
+        
+        // Update user info
+        showUserStatus(user);
+        updateUserDashboard(user);
+        
+    } else {
+        // User is logged out - SHOW REGULAR SITE VIEW
+        console.log('User logged out, showing regular site');
+        
+        // Show regular sections
+        if (mainHero) mainHero.style.display = 'block';
+        if (featuresSection) featuresSection.style.display = 'block';
+        if (signinCta) signinCta.style.display = 'block';
+        if (signInBtn) signInBtn.style.display = 'flex';
+        if (reviewsSection) reviewsSection.style.display = 'block';
+        if (downloadSection) downloadSection.style.display = 'block';
+        
+        // Hide user elements
+        if (userDashboard) userDashboard.style.display = 'none';
+        if (customizeSection) customizeSection.style.display = 'none';
+        if (userStatus) userStatus.style.display = 'none';
+    }
+}
+function showUserStatus(user) {
+    const userStatus = document.getElementById('userStatus');
+    const userName = document.getElementById('userName');
     
     // Update user name in dropdown
     if (userStatus && userName) {
         userName.textContent = user.fullName || user.name;
     }
-    
-    // Show/hide appropriate sections
-    if (customizeSection) customizeSection.style.display = 'block';
-    if (signinCta) signinCta.style.display = 'none';
-    if (signInBtn) signInBtn.style.display = 'none';
-    if (userStatus) userStatus.style.display = 'flex';
-    
-    // Smooth scroll to customization section
-    setTimeout(() => {
-        if (customizeSection) {
-            customizeSection.scrollIntoView({ 
-                behavior: 'smooth', 
-                block: 'start' 
-            });
-        }
-    }, 500);
 }
 
 function logout() {
@@ -843,11 +999,10 @@ function logout() {
     
     // Remove user data and redirect
     localStorage.removeItem('vynaura_user');
+    sessionStorage.removeItem('vynaura_user');
     window.location.href = 'index.html';
 }
 
-// Make sure to call this when page loads
-document.addEventListener('DOMContentLoaded', checkUserAuth);
 // =============================================
 // MAIN EVENT LISTENERS
 // =============================================
@@ -858,6 +1013,8 @@ document.addEventListener('DOMContentLoaded', function() {
     checkUserAuth();
     initializeScrollAnimations();
     initializeNavbarScroll();
+    createFallingParticles();
+    initializeEnhancedCTA();
 });
 
 // Single window load listener
@@ -878,14 +1035,609 @@ setTimeout(() => {
 
 console.log('VynAura script loaded successfully!');
 
+// =============================================
+// LOGIN PAGE FUNCTIONALITY (Only for login.html)
+// =============================================
+
 const signUpButton = document.getElementById('signUp');
 const signInButton = document.getElementById('signIn');
 const container = document.getElementById('container');
 
-signUpButton.addEventListener('click', () => {
-    container.classList.add('right-panel-active');
+if (signUpButton && signInButton && container) {
+    signUpButton.addEventListener('click', () => {
+        container.classList.add('right-panel-active');
+    });
+
+    signInButton.addEventListener('click', () => {
+        container.classList.remove('right-panel-active');
+    });
+}
+// =============================================
+// ENHANCED DEMO HUB WITH MODERN POPUP
+// =============================================
+
+function initializeEnhancedDemoHub() {
+    const featureCards = document.querySelectorAll('.feature-card-compact');
+    const demoModal = document.getElementById('demoModalModern');
+    const closeModal = document.getElementById('closeModalModern');
+    const modalBody = document.getElementById('modalBodyModern');
+    
+    // Enhanced feature content for modern popups
+    const featureContent = {
+        voice: `
+            
+            
+            <div class="modal-body-modern">
+                <div class="glasses-preview-modern">
+                    <div class="glasses-display-text" id="voiceGlassesDisplayModern">
+                        VYNAURA READY<br>
+                        <span style="font-size: 0.8em; opacity: 0.7;">Waiting for voice input...</span>
+                    </div>
+                </div>
+                
+                <div class="control-group-modern">
+                    <button class="modal-btn-modern" id="startVoiceBtnModern">
+                        <i class="fas fa-microphone"></i>
+                        Start Voice Recognition
+                    </button>
+                    <div class="output-display-modern" id="voiceOutputModern">
+                        <i>Your speech will be transcribed here in real-time...</i>
+                    </div>
+                    <div class="status-indicator-modern" id="voiceStatusModern">
+                        <i class="fas fa-circle" style="color: #10b981; font-size: 0.7em;"></i>
+                        Ready to listen
+                    </div>
+                </div>
+                
+                <div class="demo-tips-modern">
+                    <strong>💡 Pro Tips:</strong>
+                    <div class="tips-modern">
+                        <span>"Hello VynAura, what's the weather today?"</span>
+                        <span>"Remind me to call John at 3 PM"</span>
+                        <span>"Navigate to the nearest coffee shop"</span>
+                    </div>
+                </div>
+            </div>
+        `,
+        
+        speech: `
+           
+            
+            <div class="modal-body-modern">
+                <div class="glasses-preview-modern">
+                    <div class="glasses-display-text" id="speechGlassesDisplayModern">
+                        VYNAURA READY<br>
+                        <span style="font-size: 0.8em; opacity: 0.7;">Text will appear when spoken</span>
+                    </div>
+                </div>
+                
+                <div class="control-group-modern">
+                    <textarea class="demo-input-modern" id="textInputModern" 
+                              placeholder="Type your message here..." 
+                              rows="3">Hello! I'm your VynAura smart glasses assistant. How can I help you today?</textarea>
+                    <button class="modal-btn-modern" id="speakBtnModern">
+                        <i class="fas fa-volume-up"></i>
+                        Speak Through Glasses
+                    </button>
+                    <div class="status-indicator-modern" id="speechStatusModern">
+                        <i class="fas fa-circle" style="color: #10b981; font-size: 0.7em;"></i>
+                        Ready to convert text to speech
+                    </div>
+                </div>
+            </div>
+        `,
+        
+        alarm: `
+           
+            
+            <div class="modal-body-modern">
+                <div class="glasses-preview-modern">
+                    <div class="glasses-display-text" id="alarmGlassesDisplayModern">
+                        VYNAURA READY<br>
+                        <span style="font-size: 0.8em; opacity: 0.7;">No active alarms</span>
+                    </div>
+                </div>
+                
+                <div class="control-group-modern">
+                    <input type="text" class="demo-input-modern" id="alarmMessageModern" 
+                           placeholder="What should I remind you about?" 
+                           value="Team meeting starting soon">
+                    
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;">
+                        <input type="number" class="demo-input-modern" id="alarmSecondsModern" 
+                               value="10" min="1" max="60">
+                        <span style="font-size: 0.9rem; opacity: 0.8;">seconds</span>
+                    </div>
+                    
+                    <button class="modal-btn-modern" id="setAlarmBtnModern">
+                        <i class="fas fa-bell"></i>
+                        Set Smart Alarm
+                    </button>
+                    
+                    <div class="status-indicator-modern" id="alarmStatusModern">
+                        <i class="fas fa-circle" style="color: #6b7280; font-size: 0.7em;"></i>
+                        No alarms set
+                    </div>
+                </div>
+                
+                <div class="demo-tips-modern">
+                    <strong>🎯 Smart Features:</strong>
+                    <div class="tips-modern">
+                        <span>Alarms appear in your field of vision</span>
+                        <span>Gentle audio cues through bone conduction</span>
+                        <span>Smart dismissal with voice or gesture</span>
+                    </div>
+                </div>
+            </div>
+        `
+    };
+    
+    // Open modal when clicking feature cards
+    featureCards.forEach(card => {
+        card.addEventListener('click', function() {
+            const feature = this.getAttribute('data-feature');
+            if (featureContent[feature]) {
+                modalBody.innerHTML = featureContent[feature];
+                demoModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                
+                // Initialize the specific feature
+                setTimeout(() => {
+                    if (feature === 'voice') {
+                        initializeVoiceDemoModern();
+                    } else if (feature === 'speech') {
+                        initializeSpeechDemoModern();
+                    } else if (feature === 'alarm') {
+                        initializeAlarmDemoModern();
+                    }
+                }, 100);
+            }
+        });
+    });
+    
+    // Close modal handlers
+    function closeModalHandler() {
+        demoModal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+        
+        // Stop any ongoing processes
+        if (window.currentRecognition) {
+            window.currentRecognition.stop();
+            window.currentRecognition = null;
+        }
+        if (window.currentAlarm) {
+            clearTimeout(window.currentAlarm);
+            window.currentAlarm = null;
+        }
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
+    }
+    
+    if (closeModal) {
+        closeModal.addEventListener('click', closeModalHandler);
+    }
+    
+    demoModal.addEventListener('click', function(e) {
+        if (e.target === demoModal) {
+            closeModalHandler();
+        }
+    });
+    
+    // Enhanced Voice to Text Demo
+    function initializeVoiceDemoModern() {
+        const startBtn = document.getElementById('startVoiceBtnModern');
+        const voiceOutput = document.getElementById('voiceOutputModern');
+        const voiceStatus = document.getElementById('voiceStatusModern');
+        const glassesDisplay = document.getElementById('voiceGlassesDisplayModern');
+        
+        if (!startBtn) return;
+        
+        let isListening = false;
+        
+        startBtn.addEventListener('click', function() {
+            if (!isListening && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new Recognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'en-US';
+                
+                recognition.start();
+                window.currentRecognition = recognition;
+                isListening = true;
+                
+                // Update UI
+                startBtn.classList.add('listening');
+                startBtn.innerHTML = '<i class="fas fa-stop"></i> Stop Listening';
+                voiceStatus.innerHTML = '<i class="fas fa-circle" style="color: #ef4444; font-size: 0.7em;"></i> Listening... Speak now';
+                glassesDisplay.innerHTML = '🎤 LISTENING<br><span style="font-size: 0.7em; opacity: 0.7;">Speak clearly into your glasses</span>';
+                
+                recognition.onresult = function(event) {
+                    let finalTranscript = '';
+                    let interimTranscript = '';
+                    
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+                    
+                    if (interimTranscript) {
+                        voiceOutput.innerHTML = `<em>${interimTranscript}</em>`;
+                    }
+                    
+                    if (finalTranscript) {
+                        voiceOutput.textContent = finalTranscript;
+                        glassesDisplay.innerHTML = `💬 TRANSCRIBED:<br>${finalTranscript}`;
+                    }
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error', event.error);
+                    voiceStatus.innerHTML = '<i class="fas fa-circle" style="color: #ef4444; font-size: 0.7em;"></i> Error: ' + event.error;
+                };
+                
+                recognition.onend = function() {
+                    if (isListening) {
+                        recognition.start();
+                    }
+                };
+                
+            } else if (isListening) {
+                // Stop listening
+                if (window.currentRecognition) {
+                    window.currentRecognition.stop();
+                }
+                isListening = false;
+                startBtn.classList.remove('listening');
+                startBtn.innerHTML = '<i class="fas fa-microphone"></i> Start Voice Recognition';
+                voiceStatus.innerHTML = '<i class="fas fa-circle" style="color: #10b981; font-size: 0.7em;"></i> Ready to listen';
+                glassesDisplay.innerHTML = 'VYNAURA READY<br><span style="font-size: 0.8em; opacity: 0.7;">Voice input stopped</span>';
+            } else {
+                voiceStatus.innerHTML = '<i class="fas fa-circle" style="color: #f59e0b; font-size: 0.7em;"></i> Voice recognition not supported in this browser';
+            }
+        });
+    }
+    
+    // Enhanced Text to Speech Demo
+    function initializeSpeechDemoModern() {
+        const speakBtn = document.getElementById('speakBtnModern');
+        const textInput = document.getElementById('textInputModern');
+        const speechStatus = document.getElementById('speechStatusModern');
+        const glassesDisplay = document.getElementById('speechGlassesDisplayModern');
+        
+        if (!speakBtn) return;
+        
+        speakBtn.addEventListener('click', function() {
+            const text = textInput.value.trim() || "Hello! I'm your VynAura smart glasses assistant.";
+            
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.0;
+                utterance.volume = 0.8;
+                
+                // Update display
+                glassesDisplay.innerHTML = `🔊 SPEAKING:<br>"${text.substring(0, 30)}${text.length > 30 ? '...' : ''}"`;
+                speechStatus.innerHTML = '<i class="fas fa-circle" style="color: #3b82f6; font-size: 0.7em;"></i> Speaking through glasses...';
+                speakBtn.disabled = true;
+                speakBtn.innerHTML = '<i class="fas fa-volume-mute"></i> Speaking...';
+                
+                utterance.onstart = function() {
+                    glassesDisplay.style.animation = 'pulse 2s infinite';
+                };
+                
+                utterance.onend = function() {
+                    speechStatus.innerHTML = '<i class="fas fa-circle" style="color: #10b981; font-size: 0.7em;"></i> Ready to speak';
+                    speakBtn.disabled = false;
+                    speakBtn.innerHTML = '<i class="fas fa-volume-up"></i> Speak Through Glasses';
+                    glassesDisplay.innerHTML = 'VYNAURA READY<br><span style="font-size: 0.8em; opacity: 0.7;">Audio complete</span>';
+                    glassesDisplay.style.animation = 'none';
+                };
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                speechStatus.innerHTML = '<i class="fas fa-circle" style="color: #ef4444; font-size: 0.7em;"></i> Text-to-speech not supported';
+            }
+        });
+    }
+    
+    // Enhanced Alarm Demo
+    function initializeAlarmDemoModern() {
+        const setAlarmBtn = document.getElementById('setAlarmBtnModern');
+        const alarmMessage = document.getElementById('alarmMessageModern');
+        const alarmSeconds = document.getElementById('alarmSecondsModern');
+        const alarmStatus = document.getElementById('alarmStatusModern');
+        const glassesDisplay = document.getElementById('alarmGlassesDisplayModern');
+        
+        if (!setAlarmBtn) return;
+        
+        setAlarmBtn.addEventListener('click', function() {
+            const message = alarmMessage.value.trim() || "Smart reminder from VynAura!";
+            const seconds = parseInt(alarmSeconds.value) || 10;
+            
+            // Clear existing alarm
+            if (window.currentAlarm) {
+                clearTimeout(window.currentAlarm);
+                window.currentAlarm = null;
+            }
+            
+            // Set new alarm
+            alarmStatus.innerHTML = `<i class="fas fa-circle" style="color: #f59e0b; font-size: 0.7em;"></i> Alarm set: "${message}" in ${seconds} seconds`;
+            glassesDisplay.innerHTML = `⏰ ALARM SET<br>${seconds}s - "${message}"`;
+            
+            // Add countdown animation
+            let countdown = seconds;
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    glassesDisplay.innerHTML = `⏰ ALARM SET<br>${countdown}s - "${message}"`;
+                }
+            }, 1000);
+            
+            window.currentAlarm = setTimeout(() => {
+                clearInterval(countdownInterval);
+                
+                // Trigger alarm
+                glassesDisplay.innerHTML = `🚨 ALARM!<br>${message}`;
+                glassesDisplay.style.animation = 'blink 1s infinite';
+                alarmStatus.innerHTML = '<i class="fas fa-circle" style="color: #ef4444; font-size: 0.7em;"></i> Alarm triggered!';
+                
+                // Speak the alarm
+                const utterance = new SpeechSynthesisUtterance(`Alarm: ${message}`);
+                utterance.rate = 0.8;
+                window.speechSynthesis.speak(utterance);
+                
+                // Auto reset after 8 seconds
+                setTimeout(() => {
+                    glassesDisplay.innerHTML = 'VYNAURA READY<br><span style="font-size: 0.8em; opacity: 0.7;">Alarm complete</span>';
+                    glassesDisplay.style.animation = 'none';
+                    alarmStatus.innerHTML = '<i class="fas fa-circle" style="color: #6b7280; font-size: 0.7em;"></i> No alarms set';
+                }, 8000);
+                
+            }, seconds * 1000);
+        });
+    }
+}
+
+// Initialize enhanced demo hub when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initializeEnhancedDemoHub();
 });
 
-signInButton.addEventListener('click', () => {
-    container.classList.remove('right-panel-active');
-});
+
+
+// =============================================
+// RETURN TO MAIN SITE FUNCTION
+// =============================================
+
+function returnToMainSite() {
+    // Show all the regular site sections
+    const mainHero = document.querySelector('.hero');
+    const featuresSection = document.querySelector('.features-show-more');
+    const signinCta = document.getElementById('signin-cta');
+    const reviewsSection = document.querySelector('.reviews');
+    const downloadSection = document.querySelector('.download');
+    
+    // Hide dashboard sections
+    const userDashboard = document.getElementById('userDashboard');
+    const customizeSection = document.getElementById('customize');
+    
+    // Show regular site
+    if (mainHero) mainHero.style.display = 'block';
+    if (featuresSection) featuresSection.style.display = 'block';
+    if (signinCta) signinCta.style.display = 'block';
+    if (reviewsSection) reviewsSection.style.display = 'block';
+    if (downloadSection) downloadSection.style.display = 'block';
+    
+    // Hide dashboard
+    if (userDashboard) userDashboard.style.display = 'none';
+    if (customizeSection) customizeSection.style.display = 'none';
+    
+    // Switch navigation back to regular (but keep user logged in)
+    const regularNav = document.getElementById('regularNav');
+    const dashboardNav = document.getElementById('dashboardNav');
+    
+    if (regularNav) regularNav.style.display = 'flex';
+    if (dashboardNav) dashboardNav.style.display = 'none';
+    
+    // Scroll to top
+    window.scrollTo(0, 0);
+    
+    return false; // Prevent default link behavior
+}
+// =============================================
+// NAVIGATION SWITCHING BASED ON AUTH STATUS
+// =============================================
+
+function updateNavigationForAuth(user) {
+    const regularNav = document.getElementById('regularNav');
+    const dashboardNav = document.getElementById('dashboardNav');
+    const signInBtn = document.getElementById('signInBtn');
+    const userStatus = document.getElementById('userStatus');
+    const userName = document.getElementById('userName');
+    
+    if (user && user.isLoggedIn) {
+        // User is logged in - show dashboard nav, hide regular nav
+        if (regularNav) regularNav.style.display = 'none';
+        if (dashboardNav) dashboardNav.style.display = 'flex';
+        if (signInBtn) signInBtn.style.display = 'none';
+        if (userStatus) {
+            userStatus.style.display = 'flex';
+            if (userName) {
+                userName.textContent = user.name || user.email.split('@')[0];
+            }
+        }
+    } else {
+        // User is logged out - show regular nav, hide dashboard nav
+        if (regularNav) regularNav.style.display = 'flex';
+        if (dashboardNav) dashboardNav.style.display = 'none';
+        if (signInBtn) signInBtn.style.display = 'flex';
+        if (userStatus) userStatus.style.display = 'none';
+    }
+}
+
+// Update the checkUserAuth function to include navigation switching
+function checkUserAuth() {
+    const user = JSON.parse(localStorage.getItem('vynaura_user') || 'null');
+    const customizeSection = document.getElementById('customize');
+    const signinCta = document.getElementById('signin-cta');
+    const userDashboard = document.getElementById('userDashboard');
+    const mainHero = document.querySelector('.hero');
+    const featuresSection = document.querySelector('.features-show-more');
+    const reviewsSection = document.querySelector('.reviews');
+    const downloadSection = document.querySelector('.download');
+    
+    // Update navigation first
+    updateNavigationForAuth(user);
+    
+    if (user && user.isLoggedIn) {
+        // User is logged in - SHOW DASHBOARD VIEW
+        console.log('User logged in, showing dashboard view');
+        
+        // Show user elements
+        if (userDashboard) userDashboard.style.display = 'block';
+        if (customizeSection) customizeSection.style.display = 'block';
+        
+        // Hide regular site sections
+        if (mainHero) mainHero.style.display = 'none';
+        if (featuresSection) featuresSection.style.display = 'none';
+        if (signinCta) signinCta.style.display = 'none';
+        if (reviewsSection) reviewsSection.style.display = 'none';
+        if (downloadSection) downloadSection.style.display = 'none';
+        
+        // Update user info
+        updateUserDashboard(user);
+        
+    } else {
+        // User is logged out - SHOW REGULAR SITE VIEW
+        console.log('User logged out, showing regular site');
+        
+        // Show regular sections
+        if (mainHero) mainHero.style.display = 'block';
+        if (featuresSection) featuresSection.style.display = 'block';
+        if (signinCta) signinCta.style.display = 'block';
+        if (reviewsSection) reviewsSection.style.display = 'block';
+        if (downloadSection) downloadSection.style.display = 'block';
+        
+        // Hide user elements
+        if (userDashboard) userDashboard.style.display = 'none';
+        if (customizeSection) customizeSection.style.display = 'none';
+    }
+}
+
+// =============================================
+// RETURN TO MAIN SITE FUNCTION
+// =============================================
+
+function returnToMainSite() {
+    // Show all the regular site sections
+    const mainHero = document.querySelector('.hero');
+    const featuresSection = document.querySelector('.features-show-more');
+    const signinCta = document.getElementById('signin-cta');
+    const reviewsSection = document.querySelector('.reviews');
+    const downloadSection = document.querySelector('.download');
+    
+    // Hide dashboard sections
+    const userDashboard = document.getElementById('userDashboard');
+    const customizeSection = document.getElementById('customize');
+    
+    // Show regular site
+    if (mainHero) mainHero.style.display = 'block';
+    if (featuresSection) featuresSection.style.display = 'block';
+    if (signinCta) signinCta.style.display = 'block';
+    if (reviewsSection) reviewsSection.style.display = 'block';
+    if (downloadSection) downloadSection.style.display = 'block';
+    
+    // Hide dashboard
+    if (userDashboard) userDashboard.style.display = 'none';
+    if (customizeSection) customizeSection.style.display = 'none';
+    
+    // Switch navigation back to regular (but keep user logged in)
+    const regularNav = document.getElementById('regularNav');
+    const dashboardNav = document.getElementById('dashboardNav');
+    
+    if (regularNav) regularNav.style.display = 'flex';
+    if (dashboardNav) dashboardNav.style.display = 'none';
+    
+    // Scroll to top
+    window.scrollTo(0, 0);
+    
+    return false; // Prevent default link behavior
+}
+
+// =============================================
+// UPDATED MOBILE MENU FOR DUAL NAVIGATION
+// =============================================
+
+function initializeMobileMenu() {
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navOverlay = document.querySelector('.nav-overlay');
+    const regularNav = document.getElementById('regularNav');
+    const dashboardNav = document.getElementById('dashboardNav');
+
+    if (!menuToggle || !navOverlay) return;
+
+    menuToggle.addEventListener('click', () => {
+        const isExpanded = menuToggle.classList.toggle('active');
+        navOverlay.classList.toggle('active');
+        menuToggle.setAttribute('aria-expanded', isExpanded);
+        
+        // Show the appropriate navigation based on auth status
+        const user = JSON.parse(localStorage.getItem('vynaura_user') || 'null');
+        if (user && user.isLoggedIn) {
+            dashboardNav.classList.toggle('active');
+            regularNav.classList.remove('active');
+        } else {
+            regularNav.classList.toggle('active');
+            dashboardNav.classList.remove('active');
+        }
+    });
+
+    // Close menu when clicking overlay
+    navOverlay.addEventListener('click', () => {
+        closeMobileMenu(menuToggle, regularNav, dashboardNav, navOverlay);
+    });
+
+    // Close menu when clicking links (both navigations)
+    [regularNav, dashboardNav].forEach(nav => {
+        if (nav) {
+            nav.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    closeMobileMenu(menuToggle, regularNav, dashboardNav, navOverlay);
+                });
+            });
+        }
+    });
+}
+
+function closeMobileMenu(menuToggle, regularNav, dashboardNav, navOverlay) {
+    regularNav.classList.remove('active');
+    dashboardNav.classList.remove('active');
+    menuToggle.classList.remove('active');
+    navOverlay.classList.remove('active');
+    menuToggle.setAttribute('aria-expanded', 'false');
+}
+
+// =============================================
+// UPDATE LOGOUT FUNCTION
+// =============================================
+
+function logout() {
+    // Remove user data
+    localStorage.removeItem('vynaura_user');
+    sessionStorage.removeItem('vynaura_user');
+    
+    // Update navigation to show logged out state
+    updateNavigationForAuth(null);
+    
+    // Reload to show regular site
+    window.location.href = 'index.html';
+}

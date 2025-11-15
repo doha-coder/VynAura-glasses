@@ -33,19 +33,29 @@
         <div class="container">
             <a href="#" class="logo">VynAura</a>
 
-            <ul class="nav-links">
+            <!-- Regular Navigation (shown when logged out) -->
+            <ul class="nav-links" id="regularNav">
                 <li><a href="#home">Home</a></li>
                 <li><a href="#features">Features</a></li>
-                <li><a href="#specs">Specifications</a></li>
+                <li><a href="#signin-cta">Customization</a></li>
                 <li><a href="#testimonials">Reviews</a></li>
                 <li><a href="#download">Download</a></li>
+            </ul>
+
+            <!-- Dashboard Navigation (shown when logged in) -->
+            <ul class="nav-links" id="dashboardNav" style="display: none;">
+                <li><a href="#userDashboard">Demo</a></li>
+                <li><a href="#customize">Customize</a></li>
+                <li><a href="#" onclick="returnToMainSite()">Return to Main</a></li>
             </ul>
 
             <div class="nav-right">
                 <a href="login.html" class="login-btn" id="signInBtn" title="Sign In">
                     <i class="fas fa-user"></i>
                 </a>
-
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <input type="checkbox" name="checkbox" class="switch">
+                </button>
                 <div class="user-status-compact" id="userStatus" style="display: none;">
                     <div class="user-avatar">
                         <i class="fas fa-user-circle"></i>
@@ -58,10 +68,6 @@
                     </div>
                 </div>
 
-                <button class="theme-toggle" aria-label="Toggle theme">
-                    <input type="checkbox" name="checkbox" class="switch">
-                </button>
-
                 <button class="menu-toggle" aria-label="Toggle menu">
                     <span class="bar"></span>
                     <span class="bar"></span>
@@ -72,6 +78,64 @@
     </nav>
     <div class="nav-overlay"></div>
 
+    <!-- Enhanced User Dashboard -->
+    <section class="user-dashboard" id="userDashboard" style="display: none;">
+        <div class="container">
+            <!-- Welcome Header -->
+            <div class="welcome-header">
+                <div class="welcome-content">
+                    <h1>Welcome , <span id="userGreeting">User</span>! 👋</h1>
+                    <p>Your VynAura experience is ready. Customize your glasses and explore smart features.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Enhanced Compact Demo Hub -->
+        <section class="vynaura-demo-hub">
+            <div class="demo-header">
+                <h2>Explore before Customizing</h2>
+                <p>Test drive the AI capabilities of your VynAura glasses</p>
+            </div>
+
+            <!-- Compact 3-Column Feature Grid -->
+            <div class="features-grid-compact">
+                <!-- Voice to Text -->
+                <div class="feature-card-compact" data-feature="voice">
+                    <div class="feature-icon-compact">🎤</div>
+                    <h3>Voice to Text</h3>
+                    <p>Speak and see text appear instantly on glasses display with real-time transcription</p>
+                    <button class="feature-btn-compact">Try Live Demo</button>
+                </div>
+
+                <!-- Text to Speech -->
+                <div class="feature-card-compact" data-feature="speech">
+                    <div class="feature-icon-compact">🔊</div>
+                    <h3>Text to Speech</h3>
+                    <p>Type text and hear it spoken through smart glasses audio system</p>
+                    <button class="feature-btn-compact">Try Live Demo</button>
+                </div>
+
+                <!-- Smart Alarms -->
+                <div class="feature-card-compact" data-feature="alarm">
+                    <div class="feature-icon-compact">⏰</div>
+                    <h3>Smart Alarms</h3>
+                    <p>Set intelligent reminders that appear in your field of vision</p>
+                    <button class="feature-btn-compact">Try Live Demo</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modern Popup Modal -->
+        <div class="demo-modal-modern" id="demoModalModern">
+            <div class="modal-content-modern">
+                <button class="close-modal-modern" id="closeModalModern">×</button>
+                <div class="modal-body-modern" id="modalBodyModern">
+                    <!-- Content loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Hero Section with Interactive Text -->
     <section class="hero" id="home">
@@ -87,7 +151,6 @@
                     </model-viewer>
                 </div>
 
-                <!-- النصف الثاني: الكلام -->
                 <div class="text-side">
                     <div class="content">
                         <h1>AI meets Reality</h1>
@@ -97,7 +160,6 @@
                 </div>
             </div>
     </section>
-
 
     <!-- Features Section with Show More -->
     <section class="features-show-more" id="features">
@@ -285,9 +347,7 @@
                             <img src="./purple-glasses.png" alt="Purple Glasses" class="glasses-base"
                                 data-color="purple">
 
-
                         </div>
-                        <!-- Removed preview controls -->
                     </div>
 
                     <!-- Color Selection -->
@@ -334,108 +394,159 @@
                             <span>Safety</span>
                         </div>
                     </div>
+<div class="features-list">
+    <!-- Basic Features (included) -->
+    <div class="feature-category-content active" id="basic">
+        <div class="feature-item" data-feature="voice-to-text" data-price="0">
+            <div class="feature-info">
+                <h5>Voice-to-Text Display</h5>
+                <p>Display text directly in front of the eyes</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
 
-                    <div class="features-list">
-                        <!-- Core Features -->
-                        <div class="feature-category-content active" id="core">
-                            <div class="feature-item" data-feature="basic-ar" data-price="199">
-                                <div class="feature-info">
-                                    <h5>Basic AR Display</h5>
-                                    <p>1080p micro OLED displays with 60Hz refresh rate</p>
-                                </div>
-                                <div class="feature-toggle">
-                                    <label class="toggle-switch">
-                                        <input type="checkbox" checked>
-                                        <span class="slider"></span>
-                                    </label>
-                                </div>
-                            </div>
+        <div class="feature-item" data-feature="live-translation" data-price="0">
+            <div class="feature-info">
+                <h5>Live Translation</h5>
+                <p>Real-time translation of text and speech</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
 
-                            <div class="feature-item" data-feature="voice-control" data-price="99">
-                                <div class="feature-info">
-                                    <h5>Voice Control</h5>
-                                    <p>Hands-free operation with dual beamforming mics</p>
-                                </div>
-                                <div class="feature-toggle">
-                                    <label class="toggle-switch">
-                                        <input type="checkbox" checked>
-                                        <span class="slider"></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
+        <div class="feature-item" data-feature="reminders" data-price="0">
+            <div class="feature-info">
+                <h5>Reminders & Notifications</h5>
+                <p>Real-time alerts and reminders</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
 
-                        <!-- Premium AI Features -->
-                        <div class="feature-category-content" id="premium">
-                            <div class="feature-item" data-feature="ai-processor" data-price="299">
-                                <div class="feature-info">
-                                    <h5>AI Co-Processor</h5>
-                                    <p>Dedicated neural engine for real-time AI tasks</p>
-                                </div>
-                                <div class="feature-toggle">
-                                    <label class="toggle-switch">
-                                        <input type="checkbox">
-                                        <span class="slider"></span>
-                                    </label>
-                                </div>
-                            </div>
+        <div class="feature-item" data-feature="dashboard" data-price="0">
+            <div class="feature-info">
+                <h5>Dashboard (Mobile/Web)</h5>
+                <p>Control interface via mobile or web</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
 
-                            <div class="feature-item" data-feature="translation" data-price="149">
-                                <div class="feature-info">
-                                    <h5>Live Translation</h5>
-                                    <p>Real-time translation for 40+ languages</p>
-                                </div>
-                                <div class="feature-toggle">
-                                    <label class="toggle-switch">
-                                        <input type="checkbox">
-                                        <span class="slider"></span>
-                                    </label>
-                                </div>
-                            </div>
+    <!-- Premium / Paid Features -->
+    <div class="feature-category-content" id="premium">
+        <div class="feature-item" data-feature="speech-recognition" data-price="149">
+            <div class="feature-info">
+                <h5>Speech Recognition</h5>
+                <p>Convert spoken words to text accurately</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
 
-                            <div class="feature-item" data-feature="object-recognition" data-price="179">
-                                <div class="feature-info">
-                                    <h5>Object Recognition</h5>
-                                    <p>Identify objects, text, and landmarks in real-time</p>
-                                </div>
-                                <div class="feature-toggle">
-                                    <label class="toggle-switch">
-                                        <input type="checkbox">
-                                        <span class="slider"></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
+        <div class="feature-item" data-feature="face-recognition" data-price="179">
+            <div class="feature-info">
+                <h5>Face Recognition</h5>
+                <p>Real-time face identification</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
 
-                        <!-- Safety Features -->
-                        <div class="feature-category-content" id="safety">
-                            <div class="feature-item" data-feature="sos" data-price="79">
-                                <div class="feature-info">
-                                    <h5>SOS Emergency Alert</h5>
-                                    <p>Instant emergency contact notification</p>
-                                </div>
-                                <div class="feature-toggle">
-                                    <label class="toggle-switch">
-                                        <input type="checkbox">
-                                        <span class="slider"></span>
-                                    </label>
-                                </div>
-                            </div>
+        <div class="feature-item" data-feature="lens-tint-control" data-price="99">
+            <div class="feature-info">
+                <h5>Lens Tint Control</h5>
+                <p>Adjust lens tint according to lighting</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
 
-                            <div class="feature-item" data-feature="fall-detection" data-price="129">
-                                <div class="feature-info">
-                                    <h5>Fall Detection</h5>
-                                    <p>Automatic alert if a fall is detected</p>
-                                </div>
-                                <div class="feature-toggle">
-                                    <label class="toggle-switch">
-                                        <input type="checkbox">
-                                        <span class="slider"></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="feature-item" data-feature="accessibility-mode" data-price="129">
+            <div class="feature-info">
+                <h5>Accessibility Mode</h5>
+                <p>Features for users with special needs</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Safety Features -->
+    <div class="feature-category-content" id="safety">
+        <div class="feature-item" data-feature="sos" data-price="79">
+            <div class="feature-info">
+                <h5>SOS Emergency Alert</h5>
+                <p>Instant emergency notifications</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="feature-item" data-feature="location-tracking" data-price="129">
+            <div class="feature-info">
+                <h5>Real-time Location Tracking</h5>
+                <p>Track your location instantly</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="feature-item" data-feature="camera-streaming" data-price="199">
+            <div class="feature-info">
+                <h5>Camera Streaming</h5>
+                <p>Live video streaming from the glasses camera</p>
+            </div>
+            <div class="feature-toggle">
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
 
                     <!-- Live Pricing Display -->
                     <div class="pricing-summary">
@@ -585,6 +696,8 @@
         </div>
     </section>
 
+    <!-- Footer -->
+
     <footer>
         <div class="container">
             <div class="footer-content">
@@ -618,12 +731,12 @@
                         <li><a href="#">Warranty</a></li>
                     </ul>
                 </div>
-               
+
             </div>
-                <div class="footer-bottom">
+            <div class="footer-bottom">
                 <p>&copy; 2026 VynAura - University Graduation Project. All rights reserved.</p>
             </div>
-            </div>
+        </div>
     </footer>
 
     <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>

@@ -50,7 +50,7 @@
 
         span {
             font-size: 12px;
-            color: #777;
+            color: #ffffff;
         }
 
         a {
@@ -58,6 +58,10 @@
             font-size: 14px;
             text-decoration: none;
             margin: 15px 0;
+        }
+
+        a:hover {
+            color: #8c6cff;
         }
 
         button {
@@ -82,6 +86,11 @@
             outline: none;
         }
 
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         button.ghost {
             background-color: transparent;
             border-color: #FFFFFF;
@@ -100,10 +109,17 @@
 
         input {
             background-color: #eee;
-            border: none;
+            border: 2px solid transparent;
             padding: 12px 15px;
             margin: 8px 0;
             width: 100%;
+            border-radius: 4px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #8c6cff;
         }
 
         .form-container {
@@ -216,6 +232,7 @@
             transform: translateX(20%);
         }
 
+        /* ICON-ONLY SOCIAL BUTTONS */
         .social-container {
             margin: 20px 0;
         }
@@ -230,10 +247,13 @@
             height: 40px;
             width: 40px;
             color: #333;
+            transition: all 0.3s ease;
         }
 
         .social-container a:hover {
             background-color: #f5f5f5;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
         .remember-me {
@@ -265,10 +285,17 @@
             font-size: 12px;
             margin-top: 5px;
             display: none;
+            width: 100%;
+            text-align: left;
         }
 
         input.error {
-            border: 1px solid #ff3860;
+            border-color: #ff3860;
+            background-color: #fff5f7;
+        }
+
+        input.success {
+            border-color: #23d160;
         }
 
         .success-message {
@@ -279,56 +306,178 @@
             margin: 10px 0;
             display: none;
         }
+
+        .alert-message {
+            background: #ffdd57;
+            color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+            font-size: 12px;
+        }
+
+        .input-group {
+            width: 100%;
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 20px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 15px 0;
+            width: 100%;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .divider span {
+            padding: 0 10px;
+            color: #999;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 100%;
+                min-height: 100vh;
+            }
+            
+            form {
+                padding: 0 30px;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container" id="container">
         <div class="form-container sign-up-container">
-            <form id="signupForm" action="https://formspree.io/f/mwpwnwbd" method="POST">
+            <form id="signupForm">
                 <h1>Create Account</h1>
+                
+                <!-- ICON-ONLY SOCIAL BUTTONS -->
                 <div class="social-container">
-                    <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" class="social"><i class="fab fa-google"></i></a>
-                    <a href="#" class="social"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social" onclick="handleSocialLogin('google')">
+                        <i class="fab fa-google"></i>
+                    </a>
+                    <a href="#" class="social" onclick="handleSocialLogin('facebook')">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
                 </div>
-                <span>or use your email for registration</span>
-                <input type="text" name="name" placeholder="Full Name" required />
-                <div class="error-message" id="nameError">Please enter your full name</div>
                 
-                <input type="email" name="email" placeholder="Email" required />
-                <div class="error-message" id="emailError">Please enter a valid email address</div>
+                <div class="divider">
+                    <span>or use your email</span>
+                </div>
                 
-                <input type="password" name="password" placeholder="Password" required minlength="6" />
-                <div class="error-message" id="passwordError">Password must be at least 6 characters</div>
+                <div class="input-group">
+                    <input type="text" name="name" id="signupName" placeholder="Full Name" />
+                    <div class="error-message" id="nameError">Please enter your full name (at least 2 characters)</div>
+                </div>
                 
-                <button type="submit">Sign Up</button>
-                <div class="success-message" id="signupSuccess">Account created successfully! Redirecting...</div>
+                <div class="input-group">
+                    <input type="email" name="email" id="signupEmail" placeholder="Email" />
+                    <div class="error-message" id="emailError">Please enter a valid email address</div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" name="password" id="signupPassword" placeholder="Password (min 6 characters)" />
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword('signupPassword')"></i>
+                    <div class="error-message" id="passwordError">Password must be at least 6 characters</div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" name="confirmPassword" id="confirmPassword" placeholder="Confirm Password" />
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword('confirmPassword')"></i>
+                    <div class="error-message" id="confirmPasswordError">Passwords do not match</div>
+                </div>
+                
+                <button type="submit" id="signupBtn">
+                    <span class="btn-text">Sign Up</span>
+                    <div class="loading-spinner"></div>
+                </button>
+                <div class="success-message" id="signupSuccess">Account created successfully!</div>
+                <div class="alert-message" id="signupAlert"></div>
             </form>
         </div>
+        
         <div class="form-container sign-in-container">
             <form id="signinForm">
                 <h1>Sign In</h1>
-                <div class="social-container">
-                    <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" class="social"><i class="fab fa-google"></i></a>
-                    <a href="#" class="social"><i class="fab fa-linkedin-in"></i></a>
-                </div>
-                <span>or use your account</span>
-                <input type="email" id="loginEmail" placeholder="Email" required />
-                <div class="error-message" id="loginEmailError">Please enter your email</div>
                 
-                <input type="password" id="loginPassword" placeholder="Password" required />
-                <div class="error-message" id="loginPasswordError">Please enter your password</div>
+                <!-- ICON-ONLY SOCIAL BUTTONS -->
+                <div class="social-container">
+                    <a href="#" class="social" onclick="handleSocialLogin('google')">
+                        <i class="fab fa-google"></i>
+                    </a>
+                    <a href="#" class="social" onclick="handleSocialLogin('facebook')">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                </div>
+                
+                <div class="divider">
+                    <span>or use your account</span>
+                </div>
+                
+                <div class="input-group">
+                    <input type="email" id="loginEmail" placeholder="Email" />
+                    <div class="error-message" id="loginEmailError">Please enter a valid email address</div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="loginPassword" placeholder="Password" />
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword('loginPassword')"></i>
+                    <div class="error-message" id="loginPasswordError">Please enter your password</div>
+                </div>
                 
                 <div class="remember-me">
                     <input type="checkbox" id="remember">
                     <label for="remember">Remember me</label>
                 </div>
-                <a href="#">Forgot your password?</a>
-                <button type="submit">Sign In</button>
+                
+                <a href="#" onclick="forgotPassword(); return false;">Forgot your password?</a>
+                <button type="submit" id="signinBtn">
+                    <span class="btn-text">Sign In</span>
+                    <div class="loading-spinner"></div>
+                </button>
                 <div class="success-message" id="signinSuccess">Login successful! Redirecting...</div>
+                <div class="alert-message" id="signinAlert"></div>
             </form>
         </div>
+        
         <div class="overlay-container">
             <div class="overlay">
                 <div class="overlay-panel overlay-left">
@@ -338,7 +487,7 @@
                 </div>
                 <div class="overlay-panel overlay-right">
                     <h1>Hello, Friend!</h1>
-                    <p>Enter your personal details and start your journey with us</p>
+                    <p>create your account and start your journey with us</p>
                     <button class="ghost" id="signUp">Sign Up</button>
                 </div>
             </div>
@@ -363,7 +512,88 @@
             container.classList.remove('right-panel-active');
         });
 
-        // Form validation and submission
+        // Enhanced Social login handler with DEMO functionality
+        function handleSocialLogin(provider) {
+            showLoading('signinBtn');
+            
+            // Demo social login - simulates real login
+            setTimeout(() => {
+                const userData = {
+                    name: provider === 'google' ? 'Google User' : 'Facebook User',
+                    email: `demo@${provider}.com`,
+                    isLoggedIn: true,
+                    loginMethod: provider,
+                    loginAt: new Date().toISOString()
+                };
+                
+                // Store in BOTH sessionStorage AND localStorage for reliable session management
+                sessionStorage.setItem('vynaura_user', JSON.stringify(userData));
+                localStorage.setItem('vynaura_user', JSON.stringify(userData));
+                
+                showSuccess('signinSuccess');
+                
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+            }, 1000);
+        }
+
+        // Password toggle functionality
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = field.nextElementSibling;
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Forgot password functionality
+        function forgotPassword() {
+            const email = prompt('Please enter your email address:');
+            if (email && validateEmail(email)) {
+                showAlert('signinAlert', `Password reset instructions would be sent to ${email}`);
+            } else if (email) {
+                showAlert('signinAlert', 'Please enter a valid email address');
+            }
+        }
+
+        function showAlert(elementId, message) {
+            const alert = document.getElementById(elementId);
+            alert.textContent = message;
+            alert.style.display = 'block';
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        function showLoading(buttonId) {
+            const button = document.getElementById(buttonId);
+            button.disabled = true;
+            button.classList.add('btn-loading');
+            button.querySelector('.loading-spinner').style.display = 'block';
+            button.querySelector('.btn-text').textContent = buttonId === 'signinBtn' ? 'Signing In...' : 'Creating Account...';
+        }
+
+        function hideLoading(buttonId) {
+            const button = document.getElementById(buttonId);
+            button.disabled = false;
+            button.classList.remove('btn-loading');
+            button.querySelector('.loading-spinner').style.display = 'none';
+            button.querySelector('.btn-text').textContent = buttonId === 'signinBtn' ? 'Sign In' : 'Sign Up';
+        }
+
+        function showSuccess(elementId) {
+            document.getElementById(elementId).style.display = 'block';
+        }
+
+        // Enhanced Form validation and submission with proper session management
         document.addEventListener('DOMContentLoaded', function() {
             const signupForm = document.getElementById('signupForm');
             const signinForm = document.getElementById('signinForm');
@@ -373,49 +603,49 @@
                 e.preventDefault();
                 
                 if (validateSignUpForm()) {
-                    // Show loading state
-                    const submitBtn = this.querySelector('button[type="submit"]');
-                    const originalText = submitBtn.innerHTML;
-                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
-                    submitBtn.disabled = true;
-
-                    // Submit to Formspree
-                    const formData = new FormData(this);
+                    showLoading('signupBtn');
                     
-                    fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    })
-                    .then(response => {
-                        if (response.ok) {
-                            // Show success message
-                            document.getElementById('signupSuccess').style.display = 'block';
-                            
-                            // Store user data in localStorage
-                            const userData = {
-                                name: formData.get('name'),
-                                email: formData.get('email'),
-                                isLoggedIn: true
-                            };
+                    const formData = {
+                        name: document.getElementById('signupName').value,
+                        email: document.getElementById('signupEmail').value,
+                        password: document.getElementById('signupPassword').value
+                    };
+                    
+                    // Store user data
+                    const userData = {
+                        name: formData.name,
+                        email: formData.email,
+                        isLoggedIn: true,
+                        loginMethod: 'email',
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    // Simulate API call
+                    setTimeout(() => {
+                        try {
+                            // Store in BOTH sessionStorage AND localStorage for reliable session management
+                            sessionStorage.setItem('vynaura_user', JSON.stringify(userData));
                             localStorage.setItem('vynaura_user', JSON.stringify(userData));
                             
-                            // Redirect to sign-in page after 2 seconds
+                            showSuccess('signupSuccess');
+                            
                             setTimeout(() => {
-                                window.location.href = 'login.html';
+                                // Switch to sign in and pre-fill email
+                                container.classList.remove('right-panel-active');
+                                document.getElementById('loginEmail').value = formData.email;
+                                signupForm.reset();
+                                hideLoading('signupBtn');
+                                document.getElementById('signupSuccess').style.display = 'none';
+                                
+                                // Show success message and suggest signing in
+                                showAlert('signinAlert', 'Account created! Please sign in with your credentials.');
                             }, 2000);
-                        } else {
-                            throw new Error('Form submission failed');
+                        } catch (error) {
+                            console.error('Error:', error);
+                            showAlert('signupAlert', 'There was an error creating your account. Please try again.');
+                            hideLoading('signupBtn');
                         }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        alert('There was an error creating your account. Please try again.');
-                        submitBtn.innerHTML = originalText;
-                        submitBtn.disabled = false;
-                    });
+                    }, 1000);
                 }
             });
 
@@ -424,30 +654,28 @@
                 e.preventDefault();
                 
                 if (validateSignInForm()) {
-                    // Show loading state
-                    const submitBtn = this.querySelector('button[type="submit"]');
-                    const originalText = submitBtn.innerHTML;
-                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
-                    submitBtn.disabled = true;
-
-                    // Simulate authentication (replace with real auth)
+                    showLoading('signinBtn');
+                    
                     const email = document.getElementById('loginEmail').value;
                     const password = document.getElementById('loginPassword').value;
+                    const rememberMe = document.getElementById('remember').checked;
                     
-                    // For demo purposes - in real app, validate against backend
+                    // Enhanced authentication with session management
                     setTimeout(() => {
-                        // Store user session
                         const userData = {
                             email: email,
-                            name: email.split('@')[0], // Simple name extraction
-                            isLoggedIn: true
+                            name: email.split('@')[0],
+                            isLoggedIn: true,
+                            loginMethod: 'email',
+                            loginAt: new Date().toISOString()
                         };
+                        
+                        // Store in BOTH sessionStorage AND localStorage for reliable session management
+                        sessionStorage.setItem('vynaura_user', JSON.stringify(userData));
                         localStorage.setItem('vynaura_user', JSON.stringify(userData));
                         
-                        // Show success message
-                        document.getElementById('signinSuccess').style.display = 'block';
+                        showSuccess('signinSuccess');
                         
-                        // Redirect to main page
                         setTimeout(() => {
                             window.location.href = 'index.html';
                         }, 1500);
@@ -455,22 +683,22 @@
                 }
             });
 
-            // Real-time validation
             setupRealTimeValidation();
         });
 
         function validateSignUpForm() {
             let isValid = true;
-            const name = document.querySelector('input[name="name"]');
-            const email = document.querySelector('input[name="email"]');
-            const password = document.querySelector('input[name="password"]');
+            const name = document.getElementById('signupName');
+            const email = document.getElementById('signupEmail');
+            const password = document.getElementById('signupPassword');
+            const confirmPassword = document.getElementById('confirmPassword');
 
             // Reset errors
             document.querySelectorAll('.error-message').forEach(msg => msg.style.display = 'none');
             document.querySelectorAll('input').forEach(input => input.classList.remove('error'));
 
             // Name validation
-            if (!name.value.trim()) {
+            if (!name.value.trim() || name.value.trim().length < 2) {
                 document.getElementById('nameError').style.display = 'block';
                 name.classList.add('error');
                 isValid = false;
@@ -490,6 +718,13 @@
                 isValid = false;
             }
 
+            // Confirm password validation
+            if (password.value !== confirmPassword.value || !confirmPassword.value) {
+                document.getElementById('confirmPasswordError').style.display = 'block';
+                confirmPassword.classList.add('error');
+                isValid = false;
+            }
+
             return isValid;
         }
 
@@ -503,7 +738,7 @@
             document.querySelectorAll('input').forEach(input => input.classList.remove('error'));
 
             // Email validation
-            if (!email.value.trim()) {
+            if (!validateEmail(email.value)) {
                 document.getElementById('loginEmailError').style.display = 'block';
                 email.classList.add('error');
                 isValid = false;
@@ -526,32 +761,55 @@
 
         function setupRealTimeValidation() {
             // Sign up form real-time validation
-            document.querySelector('input[name="name"]').addEventListener('input', function() {
-                if (this.value.trim()) {
+            document.getElementById('signupName').addEventListener('input', function() {
+                if (this.value.trim().length >= 2) {
                     this.classList.remove('error');
+                    this.classList.add('success');
                     document.getElementById('nameError').style.display = 'none';
+                } else {
+                    this.classList.remove('success');
                 }
             });
 
-            document.querySelector('input[name="email"]').addEventListener('input', function() {
+            document.getElementById('signupEmail').addEventListener('input', function() {
                 if (validateEmail(this.value)) {
                     this.classList.remove('error');
+                    this.classList.add('success');
                     document.getElementById('emailError').style.display = 'none';
+                } else {
+                    this.classList.remove('success');
                 }
             });
 
-            document.querySelector('input[name="password"]').addEventListener('input', function() {
+            document.getElementById('signupPassword').addEventListener('input', function() {
                 if (this.value.length >= 6) {
                     this.classList.remove('error');
+                    this.classList.add('success');
                     document.getElementById('passwordError').style.display = 'none';
+                } else {
+                    this.classList.remove('success');
+                }
+            });
+
+            document.getElementById('confirmPassword').addEventListener('input', function() {
+                const password = document.getElementById('signupPassword').value;
+                if (this.value === password && password !== '') {
+                    this.classList.remove('error');
+                    this.classList.add('success');
+                    document.getElementById('confirmPasswordError').style.display = 'none';
+                } else {
+                    this.classList.remove('success');
                 }
             });
 
             // Sign in form real-time validation
             document.getElementById('loginEmail').addEventListener('input', function() {
-                if (this.value.trim()) {
+                if (validateEmail(this.value)) {
                     this.classList.remove('error');
+                    this.classList.add('success');
                     document.getElementById('loginEmailError').style.display = 'none';
+                } else {
+                    this.classList.remove('success');
                 }
             });
 
@@ -563,12 +821,13 @@
             });
         }
 
-        // Check if user is already logged in
+        // Enhanced session check - don't auto-redirect, just log status
         window.addEventListener('load', function() {
-            const user = JSON.parse(localStorage.getItem('vynaura_user'));
+            const user = JSON.parse(sessionStorage.getItem('vynaura_user') || localStorage.getItem('vynaura_user') || 'null');
             if (user && user.isLoggedIn) {
-                // If user is logged in and on login page, redirect to main page
-                window.location.href = 'index.html';
+                console.log('User already logged in:', user.email);
+                // Optional: Show welcome back message
+                // showAlert('signinAlert', `Welcome back, ${user.name || user.email}!`);
             }
         });
     </script>
